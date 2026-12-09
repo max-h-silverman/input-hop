@@ -268,7 +268,7 @@ dependencies = [
 
 [[package]]
 name = "input-hop"
-version = "0.1.14"
+version = "0.1.15"
 dependencies = [
  "cc",
  "getrandom 0.3.4",

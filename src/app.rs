@@ -288,10 +288,11 @@ pub fn pairing_view() -> (String, bool) {
     )
 }
 
-fn edge(displays: &[Display]) -> Option<Edge> {
-    let settings = app().settings.lock().unwrap();
+fn edge(displays: &[Display], settings: &Settings) -> Option<Edge> {
     let side = settings.side.unwrap_or(usize::from(MAC));
-    Edge::select(displays, side, settings.monitor.as_deref()).map(|(_, edge)| edge)
+    Edge::select(displays, side, settings.monitor.as_deref())
+        .or_else(|| Edge::select(displays, side, None))
+        .map(|(_, edge)| edge)
 }
 fn remember_default_edge(displays: &[Display]) -> Result<()> {
     let settings = app().settings.lock().unwrap().clone();
@@ -666,7 +667,10 @@ fn session(
     let desktop_generation = platform::generation();
     let mut displays = platform::displays();
     remember_default_edge(&displays)?;
-    let mut current_edge = edge(&displays);
+    let mut current_edge = edge(&displays, &app().settings.lock().unwrap());
+    if current_edge.is_none() {
+        return Err("Configured display edge unavailable".into());
+    }
     let mut last_geometry = now();
     let mut capture = CaptureNotice::default();
     let mut samples = Vec::with_capacity(512);
@@ -696,7 +700,7 @@ fn session(
         if clock.saturating_sub(last_geometry) >= 200 {
             last_geometry = clock;
             let layout = platform::displays();
-            let next = edge(&layout);
+            let next = edge(&layout, &app().settings.lock().unwrap());
             if displays != layout || current_edge != next {
                 return Err("Display layout or edge changed · reconnecting".into());
             }
@@ -1062,6 +1066,23 @@ fn clipboard(mut link: Link, device: [u8; 32], live: Arc<AtomicBool>, deadline: 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn return_edge_recovers_after_its_saved_monitor_disappears() {
+        use input_hop::geometry::Rect;
+        let settings = Settings {
+            monitor: Some("old monitor".into()),
+            side: Some(0),
+            ..Settings::default()
+        };
+        let preferred = Display("old monitor".into(), Rect(0., 0., 1920., 1080.));
+        let replacement = Display("new monitor".into(), Rect(-1600., 1080., 1600., 900.));
+        let layout = [preferred, replacement];
+        assert_eq!(edge(&layout, &settings).unwrap().entry(0.), (3., 0.));
+        let selected = edge(&layout[1..], &settings).unwrap();
+        assert_eq!(selected.entry(0.5), (-1597., 1529.5));
+        assert!(edge(&[], &settings).is_none());
+    }
 
     #[test]
     fn a_peer_waiting_for_local_setup_does_not_use_a_pairing_attempt() {
