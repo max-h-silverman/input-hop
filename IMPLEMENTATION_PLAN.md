@@ -268,3 +268,9 @@ The fresh Windows log confirmed "Configured display edge unavailable" roughly 20
 All 23 Rust tests and the native Mac pointer test passed. Formatting, lint, and optimized compilation passed for both targets. The installed Mac 0.1.13 passed signature verification. Its log shows normal crossings since the reconnect loop. The Windows version in those crossings remains unconfirmed.
 
 The rebuilt Windows 0.1.15 test executable is `dist/Input Hop 0.1.15.exe`. Its SHA-256 is 8dcb19a57f6f7f192c0a4be307f85dea73b003b806892a47304c08d0c851193b. The earlier build hash remains in the implementation record. Release acceptance remains open.
+
+### Mac edge after a brief connection drop · 0.1.16
+
+The Mac logged an input acknowledgement timeout at 3579148 ms and returned to Ready 198 ms later. It logged repeated requests to move inward before it accepted a fresh crossing 7066 ms after Ready. The Windows log on hand predates this timeout. The cause of the missing acknowledgement is still open.
+
+Mac 0.1.16 counts successful cursor placement inside the Mac edge toward the inward requirement. A fresh outward crossing still requires an available connection and no held inputs. The native test failed before the change and passed afterward. All 23 Rust tests, both lint checks, and the signed-for-local-use Mac build passed. The test bundle is `dist/Input Hop 0.1.16.app`. Its executable SHA-256 is b6d74b7eae67644a92d3dc2e24d82c4b90eb09c88aae9e10e45dc98cd24a179a. The test build awaits an installed reconnect check. Release acceptance remains open.

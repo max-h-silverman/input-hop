@@ -8,6 +8,7 @@
 extern bool hop_event(unsigned kind, unsigned code, int x, int y, double px, double py, uint64_t flags);
 extern void hop_tick(bool available);
 extern bool hop_take_return_position(double *x, double *y);
+extern void hop_return_position_applied(double x, double y);
 extern bool hop_wants_cursor_capture(void);
 extern void hop_cursor_capture(bool captured);
 extern void hop_action(unsigned action, const char *value);
@@ -67,13 +68,14 @@ static bool cursor(bool hidden) {
         // Move the cursor before reconnecting hardware movement. Warping an
         // already connected cursor can briefly suppress that movement.
         double x, y;
+        bool placed = false;
         if (hop_take_return_position(&x, &y)) {
             // This legacy setting controls the warp itself. Event-source
             // settings apply to posted events instead.
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
             CGError suppression = CGSetLocalEventsSuppressionInterval(0);
-            CGWarpMouseCursorPosition(CGPointMake(x, y));
+            placed = CGWarpMouseCursorPosition(CGPointMake(x, y)) == kCGErrorSuccess;
             CGSetLocalEventsSuppressionInterval(0.25);
 #pragma clang diagnostic pop
             if (suppression != kCGErrorSuccess) {
@@ -85,6 +87,7 @@ static bool cursor(bool hidden) {
             return false;
         }
         CGDisplayShowCursor(kCGDirectMainDisplay);
+        if (placed) hop_return_position_applied(x, y);
         if (permitsBackgroundCursor) setBackgroundCursor(false);
         permitsBackgroundCursor = false;
     }
