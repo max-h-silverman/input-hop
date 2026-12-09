@@ -39,7 +39,7 @@ Use TCP with low-latency writes. Its ordered delivery suits key transitions and 
 
 ### Edge switching and keyboard behavior
 
-- Read actual display bounds from both systems. Choose one exposed edge segment on each computer. Keep internal monitor boundaries available for ordinary movement. Map entry by fractional position along the chosen segment.
+- Read actual display bounds from both systems. Choose one exposed edge segment on each computer. If the saved edge is unavailable, use an exposed edge on the same side. Keep internal monitor boundaries available for ordinary movement. Map entry by fractional position along the chosen segment.
 - Enter only when the pointer moves outward with all keys and buttons up. Place the cursor just inside the destination. Require inward movement before arming the return edge. This avoids bouncing between displays.
 - During remote control, collect pointer deltas while suppressing local cursor movement. Use the actual Windows pointer position to detect the return edge. Check outward intent at that edge. Recompute geometry when a display changes.
 - Send physical key transitions, including left and right modifiers, extended keys, and repeats. Let Windows apply its selected keyboard layout. Propose Control → Ctrl, Option → Alt, and Command → Windows. Test actual copy and paste shortcuts on both systems.
@@ -103,9 +103,9 @@ These are proposed acceptance targets. Measure them on the actual MacBook and Wi
 | Capture each Windows monitor with distinct test patterns | Each PNG contains only the selected monitor at its native dimensions. Verify mixed scaling, redirected Desktop, filename collisions, and a denied write. Failure leaves no partial final PNG. |
 | Run through a working day | Complete an eight-hour soak with at least 20 interruptions, including sleep and Wi-Fi loss. Require zero manual app restarts, stuck keys, duplicated actions, and surprise focus changes. Preserve counts and recovery times. |
 
-## Handoff to Sol 6.2 Medium
+## Next session
 
-> Implement Input Hop from this plan, one milestone at a time. Start with the native probes on macOS and Windows 10. Prove local return and disconnect recovery before adding clipboard or screenshots. Record each milestone’s results and any unavailable hardware check in this file. Continue independent work while hardware checks are pending. Keep release acceptance open until both installed builds pass. Follow Max’s approval rules for publishing and spending.
+> Follow Max’s AGENTS.md and read this plan. Confirm Windows runs 0.1.15 and keep the installed Mac 0.1.13. Test return after a monitor change, then cut Wi-Fi during a drag and shortcut. Verify Windows releases held input. Test reconnect after sleep and an address change. Check clipboard both ways and confirm the screenshot arrives on the Windows Desktop. Record the results here. Keep release acceptance open until the installed pair passes the eight-hour test.
 
 ## Implementation record
 
@@ -262,3 +262,9 @@ Pair Windows 0.1.14 with the installed Mac 0.1.13 build using the saved pairing.
 A later incident repeatedly reached Ready and lost the connection roughly 200 ms after authentication. The Windows connection retried about every five seconds. These attempts ended before any input handoff, so they differ from the earlier stale-input timeouts. The saved pairing authenticated successfully. The fresh Windows diagnostics are pending. If Windows reports an unavailable configured edge, select the same return edge again to bind it to the current monitor.
 
 The fresh Windows log confirmed "Configured display edge unavailable" roughly 200 ms after each successful handshake. Windows 0.1.15 prefers the saved monitor and falls back to an exposed edge on the same side if that monitor is unavailable. It declines the session before Ready if no edge exists. The saved choice remains in place for when the monitor returns. The regression test failed before the fallback and passed afterward. All 23 Rust tests, both lint checks, and the optimized Windows build passed. Windows executable SHA-256 is 2d0b30625779b6fa037a1dca1a3020813813150dcaca374c3ff93aa4ff3357fd. Verify reconnect with the installed PC and repeat after sleep or a monitor layout change. Release acceptance remains open.
+
+### December 9 wrap verification
+
+All 23 Rust tests and the native Mac pointer test passed. Formatting, lint, and optimized compilation passed for both targets. The installed Mac 0.1.13 passed signature verification. Its log shows normal crossings since the reconnect loop. The Windows version in those crossings remains unconfirmed.
+
+The rebuilt Windows 0.1.15 test executable is `dist/Input Hop 0.1.15.exe`. Its SHA-256 is 8dcb19a57f6f7f192c0a4be307f85dea73b003b806892a47304c08d0c851193b. The earlier build hash remains in the implementation record. Release acceptance remains open.
