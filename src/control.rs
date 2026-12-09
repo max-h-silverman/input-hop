@@ -67,6 +67,17 @@ mod tests {
     }
 
     #[test]
+    fn a_fresher_token_leaves_room_for_network_delay() {
+        let mut freshness = FreshInput::default();
+        let old = freshness.issue(100).unwrap();
+        assert!(freshness.issue(124).is_none());
+        let fresh = freshness.issue(125).expect("refresh after 25 ms");
+        assert!(!freshness.accepts(350, old));
+        assert!(freshness.accepts(350, fresh));
+        assert!(!freshness.accepts(375, fresh));
+    }
+
+    #[test]
     fn unacknowledged_input_expires_at_250_ms() {
         let mut outstanding = Outstanding::default();
         assert_eq!(outstanding.sent(10), 1);
@@ -85,6 +96,7 @@ use std::collections::{HashSet, VecDeque};
 
 pub const LEASE_MS: u64 = 2000;
 pub const INPUT_MS: u64 = 250;
+const INPUT_TOKEN_REFRESH_MS: u64 = 25;
 
 pub struct Lease {
     fresh: u64,
@@ -142,7 +154,7 @@ impl FreshInput {
         if now < self.next {
             return None;
         }
-        self.next = now + 75;
+        self.next = now + INPUT_TOKEN_REFRESH_MS;
         let token = u64::from_ne_bytes(nonce());
         self.issued.push_back((token, now));
         Some(token)
