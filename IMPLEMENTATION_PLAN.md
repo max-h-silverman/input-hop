@@ -105,7 +105,7 @@ These are proposed acceptance targets. Measure them on the actual MacBook and Wi
 
 ## Next session
 
-> Follow Max’s AGENTS.md and read this plan. Confirm Windows runs 0.1.15 and keep the installed Mac 0.1.13. Test return after a monitor change, then cut Wi-Fi during a drag and shortcut. Verify Windows releases held input. Test reconnect after sleep and an address change. Check clipboard both ways and confirm the screenshot arrives on the Windows Desktop. Record the results here. Keep release acceptance open until the installed pair passes the eight-hour test.
+> Follow Max’s AGENTS.md and read this plan. Confirm Windows runs 0.1.15 and Mac runs 0.1.17. Confirm the Mac can cross again after an input timeout. Test return after a monitor change, then cut Wi-Fi during a drag and shortcut. Verify Windows releases held input. Test reconnect after sleep and an address change. Check clipboard both ways and confirm the screenshot arrives on the Windows Desktop. Record the results here. Keep release acceptance open until the installed pair passes the eight-hour test.
 
 ## Implementation record
 
@@ -276,3 +276,13 @@ The Mac logged an input acknowledgement timeout at 3579148 ms and returned to Re
 Mac 0.1.16 counts successful cursor placement inside the Mac edge toward the inward requirement. A fresh outward crossing still requires an available connection and no held inputs. The native test failed before the change and passed afterward. All 23 Rust tests, both lint checks, and the signed-for-local-use Mac build passed. The test bundle is `dist/Input Hop 0.1.16.app`. Its executable SHA-256 is b6d74b7eae67644a92d3dc2e24d82c4b90eb09c88aae9e10e45dc98cd24a179a. The test build awaits an installed reconnect check. Release acceptance remains open.
 
 The later Windows log matched this incident. Both apps logged Ready 198–199 ms after disconnect. Windows logged "peer disconnected" and no stale-input or display-edge error at that point. The Mac closed after the acknowledgement deadline. In the preceding five-second sample, 95th-percentile acknowledgement time rose to 144 ms from 24 ms in the previous sample. Later crossings returned to 23–32 ms. The logs cannot distinguish network delay from a stalled input path on either computer. If the timeout recurs, correlate transport timing with Windows receive, injection, and acknowledgement timing before changing the recovery budget.
+
+### SkyCapBench foreground input
+
+Max reported that the packaged Unreal window appeared to hide or capture Input Hop's pointer. The latest Mac log shows sustained acknowledgements and a normal edge return, with recent p95 times of 26–33 ms. The log does not record which Windows app had focus. Compare the behavior with a locally attached Windows mouse while SkyCapBench has focus. If both paths behave the same way, inspect the Unreal viewport capture, lock, and cursor visibility settings. If only forwarded input fails, capture Windows cursor visibility and confinement while the issue occurs. [Unreal viewport input settings](https://dev.epicgames.com/documentation/unreal-engine/input-settings-in-the-unreal-engine-project-settings?lang=en-US)
+
+### December 10 wrap verification
+
+Mac 0.1.17 uses a rabbit icon that follows the menu bar appearance. The installed app passed signature verification and reported Ready after the update. The Mac return after a dropout, SkyCapBench input behavior, and the eight-hour reliability test still need hardware verification.
+
+All 23 Rust tests and the native Mac pointer test passed. Formatting, lint on both targets, and both optimized builds passed.
