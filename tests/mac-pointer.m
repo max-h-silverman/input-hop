@@ -3,6 +3,7 @@
 #include <assert.h>
 static bool restoring;
 static int restoreStep;
+static int rearmed;
 static double suppression = 0.25;
 
 static CGError testSuppression(CFTimeInterval seconds) {
@@ -56,6 +57,11 @@ bool hop_take_return_position(double *x, double *y) {
     *y = 450;
     return true;
 }
+void hop_return_position_applied(double x, double y) {
+    assert(restoreStep == 3 && suppression == 0.25);
+    assert(x == 1583 && y == 450);
+    rearmed++;
+}
 void hop_action(unsigned action, const char *value) {}
 bool hop_pairing_view(char *buffer, size_t limit) { return false; }
 
@@ -79,4 +85,5 @@ int main(void) {
     restoring = true;
     assert(!cursor(false));
     assert(restoreStep == 3 && !cursorHidden);
+    assert(rearmed == 1);
 }

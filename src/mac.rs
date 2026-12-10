@@ -389,6 +389,13 @@ unsafe extern "C" fn hop_take_return_position(x: *mut f64, y: *mut f64) -> bool 
     true
 }
 #[unsafe(no_mangle)]
+extern "C" fn hop_return_position_applied(x: f64, y: f64) {
+    let mut tap = TAP.lock().unwrap();
+    if tap.edge.is_some_and(|edge| edge.rearmed(x, y)) {
+        tap.inward = true;
+    }
+}
+#[unsafe(no_mangle)]
 extern "C" fn hop_wants_cursor_capture() -> bool {
     let tap = TAP.lock().unwrap();
     tap.cursor_requested || tap.control.is_some()
