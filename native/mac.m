@@ -347,6 +347,33 @@ void mac_startup_error(const char *message) {
     }
 }
 
+static NSImage *rabbitMenuIcon(void) {
+    NSImage *icon = [NSImage imageWithSize:NSMakeSize(18, 18) flipped:NO drawingHandler:^BOOL(NSRect __unused bounds) {
+        NSBezierPath *rabbit = [NSBezierPath bezierPath];
+        rabbit.windingRule = NSWindingRuleEvenOdd;
+
+        [rabbit moveToPoint:NSMakePoint(7.8, 2.6)];
+        [rabbit curveToPoint:NSMakePoint(4.0, 7.2) controlPoint1:NSMakePoint(5.0, 2.6) controlPoint2:NSMakePoint(3.3, 4.8)];
+        [rabbit curveToPoint:NSMakePoint(5.3, 9.2) controlPoint1:NSMakePoint(4.2, 8.0) controlPoint2:NSMakePoint(4.7, 8.7)];
+        [rabbit curveToPoint:NSMakePoint(4.7, 16.7) controlPoint1:NSMakePoint(3.6, 12.1) controlPoint2:NSMakePoint(2.9, 16.6)];
+        [rabbit curveToPoint:NSMakePoint(8.1, 9.9) controlPoint1:NSMakePoint(6.1, 16.8) controlPoint2:NSMakePoint(7.8, 12.5)];
+        [rabbit curveToPoint:NSMakePoint(11.1, 16.3) controlPoint1:NSMakePoint(8.7, 13.0) controlPoint2:NSMakePoint(9.3, 16.7)];
+        [rabbit curveToPoint:NSMakePoint(10.5, 10.0) controlPoint1:NSMakePoint(12.8, 15.9) controlPoint2:NSMakePoint(11.7, 12.4)];
+        [rabbit curveToPoint:NSMakePoint(13.3, 8.3) controlPoint1:NSMakePoint(11.8, 9.7) controlPoint2:NSMakePoint(12.5, 9.2)];
+        [rabbit curveToPoint:NSMakePoint(15.8, 6.5) controlPoint1:NSMakePoint(14.4, 7.9) controlPoint2:NSMakePoint(15.9, 7.5)];
+        [rabbit curveToPoint:NSMakePoint(10.9, 2.8) controlPoint1:NSMakePoint(15.6, 4.8) controlPoint2:NSMakePoint(13.5, 3.2)];
+        [rabbit curveToPoint:NSMakePoint(7.8, 2.6) controlPoint1:NSMakePoint(9.8, 2.5) controlPoint2:NSMakePoint(8.9, 2.6)];
+        [rabbit closePath];
+        [rabbit appendBezierPathWithOvalInRect:NSMakeRect(10.3, 6.5, 1.7, 1.7)];
+
+        [NSColor.blackColor setFill];
+        [rabbit fill];
+        return YES;
+    }];
+    icon.template = YES;
+    return icon;
+}
+
 void mac_menu(void) {
     @autoreleasepool {
         [NSApplication sharedApplication];
@@ -372,8 +399,11 @@ void mac_menu(void) {
         }];
         HopMenu *owner = [HopMenu new];
         menuOwner = owner;
-        statusItem = [NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
-        statusItem.button.title = @"Input Hop";
+        statusItem = [NSStatusBar.systemStatusBar statusItemWithLength:NSSquareStatusItemLength];
+        statusItem.button.image = rabbitMenuIcon();
+        statusItem.button.imagePosition = NSImageOnly;
+        statusItem.button.toolTip = @"Input Hop";
+        statusItem.button.accessibilityLabel = @"Input Hop";
         NSMenu *menu = [NSMenu new];
         statusLine = add(menu, @"Starting", 0, owner);
         detailLine = add(menu, @"", 0, owner);
